@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>気分を上げるギャル日記</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>ーぉれσ≠″ャ儿マイ冫├″勺″イ了リーー</h1>
+        <div id="counter">連続記録日数: <span id="streak">0</span>日</div>
+    </header>
+    <main>
+        <div class="question">
+            <label>Q1. 今日σ気分ﾚよ`⊂″ﾚよ`⊂″ぅ～？</label><br>
+            <select id="q1">
+                <option>匕″ジュﾚよ一切ヵ冫ヶーﾅょﾚヽ</option>
+                <option>恋人一瞬勺″于一生</option>
+                <option>工勺ー＋儿ボ冫├″</option>
+                <option>ジュー勹σ曲ょ＜ね？</option>
+            </select>
+        </div>
+        <div class="question">
+            <label>Q2. 今日ﾚよ`⊂″ωﾅょ一日ﾚﾆＵﾅﾆﾚヽ？</label><br>
+            <select id="q2">
+                <option>了ヶ″～</option>
+                <option>ちょべりばアゲ～</option>
+                <option>ぁ(†″ﾚま°ょ～！</option>
+                <option>働ﾚヽτ働ﾚヽτ働ﾚヽτ働ﾚヽτまﾚヽﾚ)ます</option>
+            </select>
+        </div>
+        <div class="question">
+            <label>Q3. 明日σσぉれﾚﾆ送ゑ一言ﾚよ？</label><br>
+            <select id="q3">
+                <option>✨　ぉ⊃ヵれ〜☆ 明日もキラ②ぃこ—っ!!　✨</option>
+                <option>☆ﾏヂ卍☆ 明日ゎ絶対ぁたしの時代⌒♪</option>
+                <option>(●'3`)Chu★ 明日もぃぃ事ぁる予感〜⤴⤴</option>
+                <option>∀ﾘｶﾞとぅ☆ミﾗィのぉれ✧ ガチで最強伝説⌒☆</option>
+            </select>
+        </div>
+        <ul class="btn">
+            <li id="save">💾☆セェブっちゃぅ☆</li>
+            <li id="clear">🧹㊦けるゎょぉ〜</li>
+        </ul>
+        <table id="list"></table>
+    </main>
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const saveBtn = document.getElementById("save");
+            const clearBtn = document.getElementById("clear");
+            const list = document.getElementById("list");
+            const streakDisplay = document.getElementById("streak");
+
+            // 記録回数を取得して表示する関数
+            const loadRecordCount = () => {
+                const count = parseInt(localStorage.getItem("recordCount") || "0");
+                streakDisplay.textContent = count;
+            };
+
+            // 保存された全エントリを画面に表示する関数
+            const renderEntries = () => {
+                list.innerHTML = "";
+                const entries = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith("entry-")) {
+                        const value = localStorage.getItem(key);
+                        entries.push({ key, value });
+                    }
+                }
+
+                // 新しい順に並べて表示
+                entries.sort((a, b) => b.key.localeCompare(a.key));
+                entries.forEach(entry => {
+                    const tr = document.createElement("tr");
+                    const td = document.createElement("td");
+                    td.textContent = entry.value;
+                    tr.appendChild(td);
+                    list.appendChild(tr);
+                });
+            };
+
+            // Saveボタンクリック時の処理
+            saveBtn.addEventListener("click", () => {
+                const q1 = document.getElementById("q1").value;
+                const q2 = document.getElementById("q2").value;
+                const q3 = document.getElementById("q3").value;
+
+                const now = new Date();
+                const timestamp = now.toISOString().replace(/[:.]/g, "-");
+                const key = "entry-" + timestamp;
+                const data = `Q1:${q1} / Q2:${q2} / Q3:${q3}`;
+                localStorage.setItem(key, data);
+
+                // 記録回数をカウントアップ
+                let count = parseInt(localStorage.getItem("recordCount") || "0");
+                count += 1;
+                localStorage.setItem("recordCount", count);
+
+                loadRecordCount();
+                renderEntries();
+            });
+
+            // Clearボタンクリック時の処理（全リセット）
+            clearBtn.addEventListener("click", () => {
+                Object.keys(localStorage).forEach(k => {
+                    if (k.startsWith("entry-")) localStorage.removeItem(k);
+                });
+                localStorage.removeItem("recordCount");
+                list.innerHTML = "";
+                streakDisplay.textContent = "0";
+            });
+
+            // 初期表示
+            loadRecordCount();
+            renderEntries();
+        });
+
+
+
+    </script>
+</body>
+
+</html>
